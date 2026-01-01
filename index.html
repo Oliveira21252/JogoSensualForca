@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo da Forca Sensual</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #ff6b9d;
+            --secondary-color: #c66cfd;
+            --accent-color: #feca57;
+            --dark-color: #2c2c54;
+            --light-color: #f8f9fa;
+            --error-color: #ff4757;
+            --success-color: #2ed573;
+            --gradient: linear-gradient(135deg, #ff6b9d 0%, #c66cfd 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: var(--dark-color);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: fadeIn 1s ease-out;
+            position: relative;
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            color: #ff6b9d;
+            margin-bottom: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .fire-icon {
+            font-size: clamp(2rem, 5vw, 2.5rem);
+            color: #ff6b35;
+            text-shadow: 0 0 20px #ff6b35, 0 0 40px #ff6b35;
+            display: inline-block;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            font-weight: 300;
+            animation: slideInFromBottom 1s ease-out;
+            margin-top: 10px;
+        }
+
+        @keyframes slideInFromBottom {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        main {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .category-selector {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            width: 100%;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        @keyframes fadeInUp {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .category-btn {
+            padding: 8px 16px;
+            background-color: white;
+            border: 2px solid var(--primary-color);
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            color: var(--dark-color);
+            font-size: clamp(0.8rem, 2vw, 1rem);
+        }
+
+        .category-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.3);
+        }
+
+        .category-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 20px;
+            gap: 10px;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        .info-box {
+            background-color: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .info-label {
+            font-size: clamp(0.7rem, 2vw, 0.9rem);
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            width: 100%;
+            margin-bottom: 30px;
+            animation: fadeInUp 1s ease-out 0.5s both;
+        }
+
+        .hangman-section {
+            flex: 1;
+            min-width: 280px;
+            max-width: 450px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hangman-svg {
+            width: 100%;
+            height: clamp(250px, 40vw, 350px);
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hangman-part {
+            stroke: var(--dark-color);
+            stroke-width: 3;
+            fill: none;
+            stroke-linecap: round;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .hangman-part.show {
+            opacity: 1;
+        }
+
+        .eye {
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .eye.show {
+            opacity: 1;
+            animation: blink 4s infinite;
+        }
+
+        @keyframes blink {
+            0%, 90%, 100% {
+                opacity: 1;
+            }
+            95% {
+                opacity: 0;
+            }
+        }
+
+        .game-section {
+            flex: 1;
+            min-width: 280px;
+            max-width: 450px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .hint-container {
+            width: 100%;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-style: italic;
+            color: #666;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: fadeIn 0.5s ease;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .word-container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 25px;
+            padding: 20px;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+
+        .letter-box {
+            width: clamp(35px, 6vw, 45px);
+            height: clamp(35px, 6vw, 45px);
+            border-bottom: 3px solid var(--primary-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: clamp(1.4rem, 4vw, 1.8rem);
+            font-weight: bold;
+            color: var(--dark-color);
+            transition: all 0.3s ease;
+        }
+
+        .letter-box.revealed {
+            animation: revealLetter 0.5s ease;
+        }
+
+        @keyframes revealLetter {
+            0% {
+                transform: rotateY(90deg) scale(0.5);
+            }
+            50% {
+                transform: rotateY(0deg) scale(1.2);
+            }
+            100% {
+                transform: rotateY(0deg) scale(1);
+            }
+        }
+
+        .keyboard {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .key {
+            width: clamp(32px, 5vw, 40px);
+            height: clamp(32px, 5vw, 40px);
+            background-color: white;
+            border: 2px solid var(--primary-color);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--dark-color);
+            font-size: clamp(0.8rem, 2.5vw, 1rem);
+        }
+
+        .key:hover {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.3);
+        }
+
+        .key:active {
+            transform: translateY(0);
+        }
+
+        .key.used {
+            background-color: #e0e0e0;
+            color: #999;
+            border-color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .key.correct {
+            background-color: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+            animation: pulse 0.5s ease;
+        }
+
+        .key.wrong {
+            background-color: var(--error-color);
+            color: white;
+            border-color: var(--error-color);
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 90vw;
+            width: 500px;
+            animation: slideIn 0.5s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .modal-icon {
+            font-size: clamp(3rem, 8vw, 4rem);
+            margin-bottom: 20px;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        .modal-title {
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            margin-bottom: 15px;
+            color: var(--dark-color);
+        }
+
+        .modal-message {
+            font-size: clamp(1rem, 2.5vw, 1.1rem);
+            margin-bottom: 25px;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .modal.win .modal-icon {
+            color: var(--success-color);
+        }
+
+        .modal.lose .modal-icon {
+            color: var(--error-color);
+        }
+
+        .help-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gradient);
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            z-index: 100;
+        }
+
+        .help-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-modal:hover {
+            color: var(--error-color);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            10%, 30%, 50%, 70%, 90% {
+                transform: translateX(-5px);
+            }
+            20%, 40%, 60%, 80% {
+                transform: translateX(5px);
+            }
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        /* Responsividade aprimorada */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 15px;
+            }
+
+            .hangman-section, .game-section {
+                max-width: 100%;
+                width: 100%;
+            }
+
+            .game-info {
+                flex-wrap: wrap;
+                gap: 5px;
+            }
+
+            .info-box {
+                padding: 10px;
+                min-width: 80px;
+            }
+
+            .category-selector {
+                gap: 5px;
+            }
+
+            .category-btn {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+
+            .modal-content {
+                padding: 20px;
+                margin: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .help-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 1.2rem;
+                bottom: 15px;
+                right: 15px;
+            }
+
+            .keyboard {
+                gap: 4px;
+            }
+
+            .word-container {
+                gap: 5px;
+                padding: 15px;
+            }
+        }
+
+        /* Animações de texto adicionais */
+        .animated-text {
+            display: inline-block;
+            animation: textWave 2s ease-in-out infinite;
+        }
+
+        @keyframes textWave {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-3px);
+            }
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% {
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0.3;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>
+            <span class="fire-icon"><i class="fas fa-fire"></i></span>
+            <span class="animated-text">Jogo da Forca Sensual</span>
+            <span class="fire-icon"><i class="fas fa-fire"></i></span>
+        </h1>
+        <p class="subtitle">Descubra a palavra secreta e ganhe um prêmio especial!</p>
+    </header>
+
+    <main>
+        <div class="category-selector">
+            <button class="category-btn active" data-category="all">Todas as Palavras</button>
+            <button class="category-btn" data-category="practices">Práticas</button>
+            <button class="category-btn" data-category="positions">Posições</button>
+            <button class="category-btn" data-category="accessories">Acessórios</button>
+            <button class="category-btn" data-category="natural">Naturais</button>
+            <button class="category-btn" data-category="trio">A Três</button>
+        </div>
+
+        <div class="game-info">
+            <div class="info-box">
+                <div class="info-label">Erros</div>
+                <div class="info-value" id="mistakes">0/6</div>
+            </div>
+            <div class="info-box">
+                <div class="info-label">Pontuação</div>
+                <div class="info-value" id="score">0</div>
+            </div>
+            <div class="info-box">
+                <div class="info-label">Palavras</div>
+                <div class="info-value" id="words-count">0</div>
+            </div>
+        </div>
+
+        <div class="game-container">
+            <div class="hangman-section">
+                <div class="hangman-svg">
+                    <svg width="100%" height="100%" viewBox="0 0 250 350">
+                        <!-- Base da forca -->
+                        <line x1="10" y1="330" x2="150" y2="330" class="hangman-part show" />
+                        <line x1="50" y1="330" x2="50" y2="20" class="hangman-part show" />
+                        <line x1="50" y1="20" x2="130" y2="20" class="hangman-part show" />
+                        <line x1="130" y1="20" x2="130" y2="60" class="hangman-part show" />
+                        
+                        <!-- Partes do corpo -->
+                        <circle cx="130" cy="80" r="20" class="hangman-part" id="head" />
+                        <line x1="130" y1="100" x2="130" y2="170" class="hangman-part" id="body" />
+                        <line x1="130" y1="120" x2="100" y2="140" class="hangman-part" id="leftArm" />
+                        <line x1="130" y1="120" x2="160" y2="140" class="hangman-part" id="rightArm" />
+                        <line x1="130" y1="170" x2="100" y2="210" class="hangman-part" id="leftLeg" />
+                        <line x1="130" y1="170" x2="160" y2="210" class="hangman-part" id="rightLeg" />
+                        
+                        <!-- Olhos e boca (aparecem quando a cabeça é desenhada) -->
+                        <circle cx="120" cy="75" r="3" class="hangman-part eye" id="leftEye" />
+                        <circle cx="140" cy="75" r="3" class="hangman-part eye" id="rightEye" />
+                        <path d="M 120 85 Q 130 90 140 85" class="hangman-part" id="mouth" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="game-section">
+                <div class="hint-container" id="hint-container">
+                    <span class="loading">Carregando...</span>
+                </div>
+                <div class="word-container" id="word-container">
+                    <!-- Letras serão inseridas aqui dinamicamente -->
+                </div>
+                <div class="keyboard" id="keyboard">
+                    <!-- Teclado será gerado dinamicamente -->
+                </div>
+            </div>
+        </div>
+
+        <div class="buttons-container">
+            <button class="btn" id="new-game-btn"><i class="fas fa-redo"></i> Novo Jogo</button>
+        </div>
+    </main>
+
+    <!-- Botão de Ajuda -->
+    <button class="help-btn" id="help-btn"><i class="fas fa-question"></i></button>
+
+    <!-- Modal de Ajuda -->
+    <div class="modal" id="help-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-help"><i class="fas fa-times"></i></button>
+            <div class="modal-icon"><i class="fas fa-info-circle"></i></div>
+            <h2 class="modal-title">Como Jogar</h2>
+            <p class="modal-message">
+                Clique nas letras para tentar adivinhar a palavra secreta. Cada erro adiciona uma parte do corpo na forca. Acerte a palavra antes que seja tarde demais!
+            </p>
+            <button class="btn" id="start-playing"><i class="fas fa-play"></i> Começar a Jogar</button>
+        </div>
+    </div>
+
+    <!-- Modal de Vitória -->
+    <div class="modal win" id="win-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-win"><i class="fas fa-times"></i></button>
+            <div class="modal-icon"><i class="fas fa-trophy"></i></div>
+            <h2 class="modal-title">Parabéns!</h2>
+            <p class="modal-message">
+                Agora tire o print e mande ao seu par para que ele lhe mostre seu premio. Mas antes que mande lembre-se que ao pedir seu premio tera que cumprir a regra que ele citara a você!
+            </p>
+            <button class="btn" id="play-again-btn-win"><i class="fas fa-play"></i> Jogar Novamente</button>
+        </div>
+    </div>
+
+    <!-- Modal de Derrota -->
+    <div class="modal lose" id="lose-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-lose"><i class="fas fa-times"></i></button>
+            <div class="modal-icon"><i class="fas fa-times-circle"></i></div>
+            <h2 class="modal-title">Você não conseguiu!</h2>
+            <p class="modal-message">A palavra era "<span id="word-reveal"></span>". Não desanime, tente novamente!</p>
+            <button class="btn" id="play-again-btn-lose"><i class="fas fa-redo"></i> Tentar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        // Banco de palavras
+        const words = {
+            all: [
+                { word: "YONI", hint: "Termo sânscrito que representa o órgão sexual feminino" },
+                { word: "NURU", hint: "Massagem sensual de origem japonesa" },
+                { word: "TANTRICA", hint: "Prática milenar que une espiritualidade e sensualidade" },
+                { word: "SHIATSU", hint: "Técnica de massagem japonesa com pressão dos dedos" },
+                { word: "ELETROMAGNETICA", hint: "Tipo de massagem que utiliza energia e vibração" },
+                { word: "DEDILHANDO", hint: "Ato de tocar suavemente com os dedos" },
+                { word: "KINK", hint: "Preferência sexual não convencional" },
+                { word: "BONDAGE", hint: "Arte de amarração sensual" },
+                { word: "BRINQUEDOS", hint: "Objetos para aumentar o prazer" },
+                { word: "POSICOES", hint: "Diferentes formas de se conectar" },
+                { word: "ORAL", hint: "Carícias íntimas com a boca" },
+                { word: "PRIVACAO", hint: "Técnica que intensifica sensações" },
+                { word: "CUBOS", hint: "Brincadeira com temperatura" },
+                { word: "PALMADA", hint: "Toque firme que causa excitação" },
+                { word: "BRINCADEIRA", hint: "Momento lúdico entre casal" },
+                { word: "MAMILO", hint: "Zona erógena sensível" },
+                { word: "FANTASIAS", hint: "Desejos e imaginações eróticas" },
+                { word: "MASTURBACAO", hint: "Autoconhecimento e prazer" },
+                { word: "EXCENTRICOS", hint: "Brincadeiras não convencionais" },
+                { word: "MORDACA", hint: "Acessório que limita sons" },
+                { word: "VENDA", hint: "Acessório que tampa os olhos" },
+                { word: "SELVAGEM", hint: "Modo intenso de prazer" },
+                { word: "ANAL", hint: "Região sensível e prazerosa" },
+                { word: "CONTO", hint: "História sensual" },
+                { word: "SHIBARI", hint: "Arte japonesa de amarração" },
+                { word: "ASFIXIA", hint: "Prática que requer muito cuidado" },
+                { word: "PUXAR", hint: "Estímulo que causa prazer" },
+                { word: "ADORACAO", hint: "Reverência ao corpo do parceiro" },
+                { word: "TAPA", hint: "Toque forte que excita" },
+                { word: "LINGERIE", hint: "Roupa íntima sensual" },
+                { word: "CINTA", hint: "Acessório versátil" },
+                { word: "TOQUEMSE", hint: "Exploração mútua" },
+                { word: "KAMASUTRA", hint: "Livro milenar do amor" },
+                { word: "BALANCO", hint: "Mobiliário especial" },
+                { word: "ESGUICHAR", hint: "Liberação intensa de fluidos" },
+                { word: "LINGUA", hint: "Carícia oral especial" },
+                { word: "SEXTING", hint: "Mensagens picantes" },
+                { word: "BDSM", hint: "Conjunto de práticas consensuais" },
+                { word: "CONTATO", hint: "Conexão através do olhar" },
+                { word: "ORGASMOS", hint: "Clímax do prazer" },
+                { word: "MULTIPLOS", hint: "Mais de um prazer intenso" },
+                { word: "TEMPERATURA", hint: "Variação térmica no corpo" },
+                { word: "EROGENA", hint: "Área sensível ao toque" },
+                { word: "MASSAGEM", hint: "Toque sensual relaxante" },
+                { word: "CHOCOLATE", hint: "Doce afrodisíaco" },
+                { word: "MENAGE", hint: "Encontro a três" },
+                { word: "MISSIONARIO", hint: "Posição clássica" },
+                { word: "YABYUM", hint: "Posição tântrica de conexão" },
+                { word: "CACHOEIRA", hint: "Posição vertical especial" },
+                { word: "AVENTUREIROS", hint: "Casais que gostam de novidades" },
+                { word: "PREPARACAO", hint: "Momento inicial importante" },
+                { word: "SUAVE", hint: "Carícia delicada" },
+                { word: "OLEOS", hint: "Líquidos para massagem" },
+                { word: "LUDICOS", hint: "Brincadeiras divertidas" },
+                { word: "EXPECTATIVAS", hint: "Desejos futuros" },
+                { word: "RITMICOS", hint: "Movimentos cadenciados" },
+                { word: "SUSSURROS", hint: "Sons suaves ao ouvido" },
+                { word: "AQUATICA", hint: "Massagem realizada na água para relaxamento corporal" },
+                { word: "TANTRICO", hint: "Prática de conexão entre corpo, respiração e atenção plena" },
+                { word: "KAREZZA", hint: "Método focado em intimidade lenta e conexão emocional" },
+                { word: "KUNYAZA", hint: "Técnica de estímulo baseada em ritmo e sensibilidade" },
+                { word: "GOUIANAGE", hint: "Movimento corporal usado para equilíbrio e controle" },
+                { word: "BODYWORK", hint: "Trabalho corporal para consciência física e bem-estar" },
+                { word: "KIVIN", hint: "Técnica que valoriza precisão e controle corporal" },
+                { word: "TAOISTA", hint: "Exercício de energia e alinhamento do corpo" },
+                { word: "MACA", hint: "Planta usada para energia e vitalidade" },
+                { word: "TRIBULUS", hint: "Suplemento associado ao desempenho físico" },
+                { word: "GINSENG", hint: "Raiz conhecida por estimular disposição" },
+                { word: "GINKGO", hint: "Planta usada para foco e circulação" },
+                { word: "ASHWAGANDHA", hint: "Erva ligada ao equilíbrio do estresse" },
+                { word: "TONGKAT", hint: "Planta tradicional para força e resistência" },
+                { word: "PERINEO", hint: "Região muscular entre o abdômen inferior e a base do tronco" },
+                { word: "TAINT", hint: "Termo informal para a mesma região do períneo" },
+                { word: "ORALCOMPARTILHADO", hint: "Comunicação fluida entre participantes" },
+                { word: "TREMORALPENETRATIVO", hint: "Movimento contínuo em sequência coordenada" },
+                { word: "CONCHINHATRES", hint: "Formação fechada de cooperação mútua" },
+                { word: "PENETRACAOESTIMULO", hint: "Ação principal reforçada por apoio adicional" },
+                { word: "CORRENTEORAL", hint: "Troca circular de energia e foco" },
+                { word: "ORALDUPLO", hint: "Atenção concentrada em dois pontos" },
+                { word: "TORREPRAZER", hint: "Estrutura simbólica de intensidade crescente" },
+                { word: "RECHEIODUPLO", hint: "Abundância e complemento em dose dupla" },
+                { word: "TORREEIFFEL", hint: "Formação triangular de destaque e sustentação" },
+                { word: "EQUIPETAG", hint: "Alternância estratégica entre participantes" }
+            ],
+            practices: [
+                { word: "NURU", hint: "Massagem sensual de origem japonesa" },
+                { word: "TANTRICA", hint: "Prática milenar que une espiritualidade e sensualidade" },
+                { word: "SHIATSU", hint: "Técnica de massagem japonesa com pressão dos dedos" },
+                { word: "ELETROMAGNETICA", hint: "Tipo de massagem que utiliza energia e vibração" },
+                { word: "DEDILHANDO", hint: "Ato de tocar suavemente com os dedos" },
+                { word: "BONDAGE", hint: "Arte de amarração sensual" },
+                { word: "ORAL", hint: "Carícias íntimas com a boca" },
+                { word: "PRIVACAO", hint: "Técnica que intensifica sensações" },
+                { word: "SHIBARI", hint: "Arte japonesa de amarração" },
+                { word: "ASFIXIA", hint: "Prática que requer muito cuidado" },
+                { word: "ADORACAO", hint: "Reverência ao corpo do parceiro" },
+                { word: "TOQUEMSE", hint: "Exploração mútua" },
+                { word: "ESGUICHAR", hint: "Liberação intensa de fluidos" },
+                { word: "LINGUA", hint: "Carícia oral especial" },
+                { word: "SEXTING", hint: "Mensagens picantes" },
+                { word: "BDSM", hint: "Conjunto de práticas consensuais" },
+                { word: "MASSAGEM", hint: "Toque sensual relaxante" },
+                { word: "AQUATICA", hint: "Massagem realizada na água para relaxamento corporal" },
+                { word: "TANTRICO", hint: "Prática de conexão entre corpo, respiração e atenção plena" },
+                { word: "KAREZZA", hint: "Método focado em intimidade lenta e conexão emocional" },
+                { word: "KUNYAZA", hint: "Técnica de estímulo baseada em ritmo e sensibilidade" },
+                { word: "GOUIANAGE", hint: "Movimento corporal usado para equilíbrio e controle" },
+                { word: "BODYWORK", hint: "Trabalho corporal para consciência física e bem-estar" },
+                { word: "KIVIN", hint: "Técnica que valoriza precisão e controle corporal" },
+                { word: "TAOISTA", hint: "Exercício de energia e alinhamento do corpo" }
+            ],
+            positions: [
+                { word: "POSICOES", hint: "Diferentes formas de se conectar" },
+                { word: "KAMASUTRA", hint: "Livro milenar do amor" },
+                { word: "BALANCO", hint: "Mobiliário especial" },
+                { word: "MISSIONARIO", hint: "Posição clássica" },
+                { word: "YABYUM", hint: "Posição tântrica de conexão" },
+                { word: "CACHOEIRA", hint: "Posição vertical especial" }
+            ],
+            accessories: [
+                { word: "BRINQUEDOS", hint: "Objetos para aumentar o prazer" },
+                { word: "CUBOS", hint: "Brincadeira com temperatura" },
+                { word: "MORDACA", hint: "Acessório que limita sons" },
+                { word: "VENDA", hint: "Acessório que tampa os olhos" },
+                { word: "LINGERIE", hint: "Roupa íntima sensual" },
+                { word: "CINTA", hint: "Acessório versátil" },
+                { word: "OLEOS", hint: "Líquidos para massagem" },
+                { word: "CHOCOLATE", hint: "Doce afrodisíaco" }
+            ],
+            natural: [
+                { word: "MACA", hint: "Planta usada para energia e vitalidade" },
+                { word: "TRIBULUS", hint: "Suplemento associado ao desempenho físico" },
+                { word: "GINSENG", hint: "Raiz conhecida por estimular disposição" },
+                { word: "GINKGO", hint: "Planta usada para foco e circulação" },
+                { word: "ASHWAGANDHA", hint: "Erva ligada ao equilíbrio do estresse" },
+                { word: "TONGKAT", hint: "Planta tradicional para força e resistência" },
+                { word: "PERINEO", hint: "Região muscular entre o abdômen inferior e a base do tronco" },
+                { word: "TAINT", hint: "Termo informal para a mesma região do períneo" }
+            ],
+            trio: [
+                { word: "MENAGE", hint: "Encontro a três" },
+                { word: "ORALCOMPARTILHADO", hint: "Comunicação fluida entre participantes" },
+                { word: "TREMORALPENETRATIVO", hint: "Movimento contínuo em sequência coordenada" },
+                { word: "CONCHINHATRES", hint: "Formação fechada de cooperação mútua" },
+                { word: "PENETRACAOESTIMULO", hint: "Ação principal reforçada por apoio adicional" },
+                { word: "CORRENTEORAL", hint: "Troca circular de energia e foco" },
+                { word: "ORALDUPLO", hint: "Atenção concentrada em dois pontos" },
+                { word: "TORREPRAZER", hint: "Estrutura simbólica de intensidade crescente" },
+                { word: "RECHEIODUPLO", hint: "Abundância e complemento em dose dupla" },
+                { word: "TORREEIFFEL", hint: "Formação triangular de destaque e sustentação" },
+                { word: "EQUIPETAG", hint: "Alternância estratégica entre participantes" }
+            ]
+        };
+
+        // Variáveis do jogo
+        let currentWord = "";
+        let currentHint = "";
+        let guessedLetters = [];
+        let mistakes = 0;
+        let maxMistakes = 6;
+        let score = 0;
+        let wordsCompleted = 0;
+        let currentCategory = "all";
+
+        // Elementos do DOM
+        const wordContainer = document.getElementById("word-container");
+        const keyboard = document.getElementById("keyboard");
+        const mistakesElement = document.getElementById("mistakes");
+        const scoreElement = document.getElementById("score");
+        const wordsCountElement = document.getElementById("words-count");
+        const hintContainer = document.getElementById("hint-container");
+        const winModal = document.getElementById("win-modal");
+        const loseModal = document.getElementById("lose-modal");
+        const helpModal = document.getElementById("help-modal");
+        const wordReveal = document.getElementById("word-reveal");
+        const newGameBtn = document.getElementById("new-game-btn");
+        const helpBtn = document.getElementById("help-btn");
+        const playAgainBtnWin = document.getElementById("play-again-btn-win");
+        const playAgainBtnLose = document.getElementById("play-again-btn-lose");
+        const startPlayingBtn = document.getElementById("start-playing");
+        const categoryBtns = document.querySelectorAll(".category-btn");
+
+        // Partes do corpo a serem mostradas
+        const bodyParts = ["head", "body", "leftArm", "rightArm", "leftLeg", "rightLeg"];
+        const faceParts = ["leftEye", "rightEye", "mouth"];
+
+        // Inicialização do jogo
+        function initGame() {
+            // Limpar estado anterior
+            guessedLetters = [];
+            mistakes = 0;
+            
+            // Esconder todas as partes do corpo
+            document.querySelectorAll(".hangman-part").forEach(part => {
+                part.classList.remove("show");
+            });
+            
+            // Garantir que os olhos estejam escondidos
+            document.querySelectorAll(".eye").forEach(eye => {
+                eye.classList.remove("show");
+            });
+            
+            // Mostrar apenas a estrutura da forca
+            document.querySelectorAll(".hangman-part:not(#head, #body, #leftArm, #rightArm, #leftLeg, #rightLeg, #leftEye, #rightEye, #mouth)").forEach(part => {
+                part.classList.add("show");
+            });
+            
+            // Atualizar interface
+            mistakesElement.textContent = `0/${maxMistakes}`;
+            
+            // Selecionar palavra aleatória da categoria atual
+            const categoryWords = words[currentCategory];
+            const randomIndex = Math.floor(Math.random() * categoryWords.length);
+            const wordObj = categoryWords[randomIndex];
+            currentWord = wordObj.word;
+            currentHint = wordObj.hint;
+            
+            // Mostrar dica automaticamente com animação
+            hintContainer.innerHTML = `<span class="animated-text">Dica: ${currentHint}</span>`;
+            
+            // Criar caixas de letras
+            wordContainer.innerHTML = "";
+            for (let i = 0; i < currentWord.length; i++) {
+                const letterBox = document.createElement("div");
+                letterBox.classList.add("letter-box");
+                letterBox.dataset.index = i;
+                
+                // Se for espaço, mostrar traço
+                if (currentWord[i] === " ") {
+                    letterBox.textContent = "-";
+                    letterBox.classList.add("revealed");
+                }
+                
+                wordContainer.appendChild(letterBox);
+            }
+            
+            // Criar teclado
+            createKeyboard();
+        }
+
+        // Criar teclado virtual
+        function createKeyboard() {
+            keyboard.innerHTML = "";
+            const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZÁÂÃÇÉÊÍÓÔÕÚ";
+            
+            for (let letter of letters) {
+                const key = document.createElement("div");
+                key.classList.add("key");
+                key.textContent = letter;
+                key.dataset.letter = letter;
+                
+                key.addEventListener("click", () => {
+                    if (!key.classList.contains("used")) {
+                        guessLetter(letter);
+                    }
+                });
+                
+                keyboard.appendChild(key);
+            }
+        }
+
+        // Processar palpite de letra
+        function guessLetter(letter) {
+            // Marcar tecla como usada
+            const key = document.querySelector(`.key[data-letter="${letter}"]`);
+            key.classList.add("used");
+            
+            // Verificar se a letra está na palavra
+            let letterFound = false;
+            for (let i = 0; i < currentWord.length; i++) {
+                if (currentWord[i] === letter) {
+                    letterFound = true;
+                    const letterBox = document.querySelector(`.letter-box[data-index="${i}"]`);
+                    letterBox.textContent = letter;
+                    letterBox.classList.add("revealed");
+                }
+            }
+            
+            // Atualizar estado do jogo
+            if (letterFound) {
+                key.classList.add("correct");
+                guessedLetters.push(letter);
+                
+                // Verificar se ganhou
+                if (checkWin()) {
+                    setTimeout(() => {
+                        showWinModal();
+                    }, 500);
+                }
+            } else {
+                key.classList.add("wrong");
+                mistakes++;
+                mistakesElement.textContent = `${mistakes}/${maxMistakes}`;
+                
+                // Mostrar parte do corpo
+                if (mistakes <= bodyParts.length) {
+                    const part = document.getElementById(bodyParts[mistakes - 1]);
+                    part.classList.add("show");
+                    
+                    // Se for a cabeça, mostrar olhos e boca com animação
+                    if (bodyParts[mistakes - 1] === "head") {
+                        setTimeout(() => {
+                            faceParts.forEach(facePart => {
+                                document.getElementById(facePart).classList.add("show");
+                            });
+                        }, 300);
+                    }
+                }
+                
+                // Adicionar animação de shake
+                document.querySelector(".hangman-svg").classList.add("shake");
+                setTimeout(() => {
+                    document.querySelector(".hangman-svg").classList.remove("shake");
+                }, 500);
+                
+                // Verificar se perdeu
+                if (mistakes >= maxMistakes) {
+                    setTimeout(() => {
+                        showLoseModal();
+                    }, 500);
+                }
+            }
+        }
+
+        // Verificar se o jogador ganhou
+        function checkWin() {
+            for (let i = 0; i < currentWord.length; i++) {
+                if (currentWord[i] !== " " && !guessedLetters.includes(currentWord[i])) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // Mostrar modal de vitória
+        function showWinModal() {
+            score += 10;
+            wordsCompleted++;
+            scoreElement.textContent = score;
+            wordsCountElement.textContent = wordsCompleted;
+            winModal.style.display = "flex";
+        }
+
+        // Mostrar modal de derrota
+        function showLoseModal() {
+            wordReveal.textContent = currentWord;
+            loseModal.style.display = "flex";
+        }
+
+        // Event Listeners
+        newGameBtn.addEventListener("click", initGame);
+        
+        helpBtn.addEventListener("click", () => {
+            helpModal.style.display = "flex";
+        });
+        
+        document.getElementById("close-help").addEventListener("click", () => {
+            helpModal.style.display = "none";
+        });
+        
+        document.getElementById("close-win").addEventListener("click", () => {
+            winModal.style.display = "none";
+        });
+        
+        document.getElementById("close-lose").addEventListener("click", () => {
+            loseModal.style.display = "none";
+        });
+        
+        startPlayingBtn.addEventListener("click", () => {
+            helpModal.style.display = "none";
+        });
+        
+        playAgainBtnWin.addEventListener("click", () => {
+            winModal.style.display = "none";
+            initGame();
+        });
+        
+        playAgainBtnLose.addEventListener("click", () => {
+            loseModal.style.display = "none";
+            initGame();
+        });
+
+        // Categorias
+        categoryBtns.forEach(btn => {
+            btn.addEventListener("click", () => {
+                // Remover classe active de todos os botões
+                categoryBtns.forEach(b => b.classList.remove("active"));
+                
+                // Adicionar classe active ao botão clicado
+                btn.classList.add("active");
+                
+                // Atualizar categoria atual
+                currentCategory = btn.dataset.category;
+                
+                // Reiniciar jogo com nova categoria
+                initGame();
+            });
+        });
+
+        // Fechar modais ao clicar fora
+        window.addEventListener("click", (e) => {
+            if (e.target === helpModal) {
+                helpModal.style.display = "none";
+            }
+            if (e.target === winModal) {
+                winModal.style.display = "none";
+            }
+            if (e.target === loseModal) {
+                loseModal.style.display = "none";
+            }
+        });
+
+        // Iniciar o jogo ao carregar a página
+        window.addEventListener("load", initGame);
+    </script>
+</body>
+</html>
